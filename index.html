@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071b2c">
+<meta name="description" content="MedQuick helps you find nearby hospitals, clinics and pharmacies across India.">
+<title>MedQuick — Medical help, closer.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--navy:#071b2c;--navy2:#0d2b42;--teal:#12b8a6;--teal2:#0d9488;--ink:#10283a;--muted:#698091;--line:#e3edf1;--paper:#f4f8fa;--white:#fff;--red:#e5484d;--shadow:0 18px 55px rgba(13,43,66,.09)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif;overflow-x:hidden}button,input{font:inherit}button{cursor:pointer}.topbar{height:72px;background:rgba(7,27,44,.97);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,58px);position:sticky;top:0;z-index:1200;box-shadow:0 8px 30px #071b2c20}.brand{display:flex;align-items:center;gap:11px;font:800 21px Manrope,sans-serif;letter-spacing:-.8px}.brandmark{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#27d6c2,#0a948b);display:grid;place-items:center;box-shadow:0 7px 18px #12b8a644}.brandmark svg{width:22px}.brand small{font:800 9px "DM Sans";letter-spacing:1.4px;color:#8be8dc;display:block;margin-top:1px}.nav{display:flex;align-items:center;gap:27px}.nav a{color:#c2d3dd;text-decoration:none;font-size:13px;font-weight:700;transition:.2s}.nav a:hover{color:#65e2d4}.location-status{display:flex;align-items:center;gap:8px;border:1px solid #ffffff25;border-radius:99px;padding:9px 13px;color:#d8e7ec;font-size:11px;font-weight:700;max-width:230px}.pulse{width:8px;height:8px;border-radius:50%;background:#f4c15d;box-shadow:0 0 0 4px #f4c15d20}.location-status.active .pulse{background:#38d6a5;box-shadow:0 0 0 4px #38d6a520}.hero{min-height:calc(100vh - 72px);display:grid;grid-template-columns:minmax(370px,440px) 1fr;max-width:1800px;margin:auto;background:white}.panel{padding:30px 26px 26px;overflow:auto;max-height:calc(100vh - 72px);scrollbar-width:thin;scrollbar-color:#c8d9df transparent}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--teal2);font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.eyebrow:before{content:"";width:19px;height:2px;background:var(--teal)}h1,h2,h3,p{margin-top:0}h1{font:800 clamp(27px,3vw,36px)/1.12 Manrope,sans-serif;letter-spacing:-1.5px;margin:13px 0 10px;color:var(--navy)}.intro{color:var(--muted);font-size:13px;line-height:1.65;margin-bottom:21px}.search-label{display:block;font-size:11px;font-weight:800;color:#385267;margin:0 0 8px}.searchbox{display:flex;align-items:center;gap:9px;padding:6px 6px 6px 13px;border:1.5px solid #dce8ed;border-radius:14px;background:#f9fcfd;transition:.2s}.searchbox:focus-within{border-color:var(--teal);box-shadow:0 0 0 4px #12b8a615;background:white}.searchbox svg{flex:none;color:#8198a6}.searchbox input{border:0;outline:0;background:transparent;min-width:0;flex:1;font-size:13px;color:var(--ink);padding:8px 0}.searchbox button,.btn-main{border:0;border-radius:10px;background:var(--navy);color:white;font-size:12px;font-weight:800;padding:11px 15px;transition:.2s}.searchbox button:hover,.btn-main:hover{background:var(--teal2);transform:translateY(-1px)}.suggestions{display:none;position:absolute;top:100%;left:0;right:0;z-index:1500;background:white;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);overflow:hidden;max-height:260px;overflow-y:auto}.suggestion{padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:12px;border-bottom:1px solid #f0f5f7;cursor:pointer}.suggestion:hover{background:#f0fbfa}.search-wrap{position:relative}.suggestion-icon{width:29px;height:29px;border-radius:9px;background:#e8f8f6;display:grid;place-items:center}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:11px 0 16px}.btn-outline{border:1px solid #dce8ed;border-radius:11px;background:white;padding:11px 9px;font-size:11px;font-weight:800;color:#365064;display:flex;align-items:center;justify-content:center;gap:7px;transition:.2s}.btn-outline:hover{border-color:var(--teal);color:var(--teal2);background:#f4fcfb}.notice{border:1px solid #ccece8;background:linear-gradient(120deg,#f0fbfa,#f7fcff);padding:12px 13px;border-radius:13px;font-size:11px;line-height:1.55;color:#426274;margin:13px 0 18px}.notice strong{color:#126e69}.filters-head{display:flex;align-items:center;justify-content:space-between;margin:18px 0 9px}.filters-head b{font:800 13px Manrope;color:var(--navy)}.filters-head span{font-size:10px;color:var(--muted)}.filters{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid #dfe9ed;background:white;color:#607989;border-radius:99px;padding:7px 11px;font-size:10px;font-weight:800;transition:.2s}.chip.active,.chip:hover{background:var(--navy);border-color:var(--navy);color:white}.results-head{display:flex;align-items:center;justify-content:space-between;margin:20px 0 9px}.results-head b{font:800 14px Manrope;color:var(--navy)}.count{background:#e8f6f4;color:#0d8177;border-radius:99px;padding:5px 9px;font-size:10px;font-weight:800}.sortrow{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;color:#8094a0;font-size:10px}.sortrow select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:#476173;background:white;font-size:10px;outline:0}.results{display:grid;gap:9px}.facility{border:1px solid var(--line);border-radius:14px;padding:13px;background:white;display:grid;grid-template-columns:1fr auto;gap:10px;transition:.22s;animation:rise .35s both}.facility:hover{border-color:#a9dcd6;box-shadow:0 9px 24px #0d2b420d;transform:translateY(-2px)}@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}.facility h3{font:800 12px/1.4 Manrope;margin:0 0 5px;color:#16354a}.facility-type{font-size:10px;color:#77909e;text-transform:capitalize}.distance{display:inline-flex;margin-top:8px;background:#e9f8f6;color:#087d72;border-radius:6px;padding:4px 7px;font-size:9px;font-weight:800}.address{font-size:10px;color:#8195a0;line-height:1.45;margin-top:7px;max-width:260px}.card-actions{display:flex;flex-direction:column;gap:6px;min-width:85px}.card-actions a{display:block;text-align:center;text-decoration:none;border-radius:8px;padding:8px 9px;font-size:10px;font-weight:800}.directions{background:var(--navy);color:white}.call{border:1px solid #dce8ed;color:#355366;background:white}.call.disabled{opacity:.55}.empty{border:1px dashed #d4e2e8;border-radius:14px;padding:26px 15px;text-align:center;color:#8096a3;font-size:12px;line-height:1.6;background:#fbfdfd}.empty strong{display:block;color:#36566a;font-size:13px;margin-bottom:5px}.loader{height:74px;border-radius:13px;background:linear-gradient(90deg,#f1f6f8 25%,#e4eef1 50%,#f1f6f8 75%);background-size:200% 100%;animation:shimmer 1.1s infinite}@keyframes shimmer{to{background-position:-200% 0}}.map-area{position:relative;min-height:600px;background:#dce8e9}.map{position:absolute;inset:0;width:100%;height:100%;z-index:1}.map-tools{position:absolute;top:18px;left:18px;z-index:500;display:flex;gap:8px;flex-wrap:wrap}.map-tag{background:#fff;border:1px solid #e1ebee;border-radius:10px;padding:9px 12px;box-shadow:0 5px 20px #10283a15;font-size:10px;font-weight:800;color:#38586b;display:flex;align-items:center;gap:7px}.map-tag i{width:7px;height:7px;border-radius:50%;background:var(--teal)}.map-legend{position:absolute;bottom:22px;left:18px;z-index:500;background:#ffffffed;border:1px solid #e2ebee;border-radius:12px;padding:11px 13px;box-shadow:0 5px 20px #10283a12;display:flex;gap:14px;font-size:10px;font-weight:700;color:#577181}.legend-item{display:flex;align-items:center;gap:6px}.legend-dot{width:8px;height:8px;border-radius:50%;background:#e5484d}.legend-dot.you{background:#1688e8}.emergency{margin-top:20px;border:1px solid #f2d9d9;background:#fffafa;border-radius:15px;padding:14px}.emergency-title{display:flex;align-items:center;gap:8px;font:800 12px Manrope;color:#9d3035;margin-bottom:10px}.emergency-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.emergency-link{display:flex;align-items:center;justify-content:space-between;text-decoration:none;border:1px solid #f0e5e5;border-radius:10px;padding:9px;background:white;color:#314b5b}.emergency-link b{font-size:11px;display:block}.emergency-link small{font-size:9px;color:#8798a2}.emergency-link span{font-size:17px}.sos{width:100%;margin-top:10px;background:var(--red);color:white;border:0;border-radius:11px;padding:12px;font-size:12px;font-weight:800;box-shadow:0 7px 18px #e5484d30;transition:.2s}.sos:hover{background:#c9343b;transform:translateY(-1px)}.disclaimer{font-size:9px;color:#98a8b0;line-height:1.5;margin:11px 2px}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:3000;background:#09263a;color:white;padding:12px 17px;border-radius:99px;font-size:11px;font-weight:700;box-shadow:0 10px 35px #071b2c35;transition:.25s;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}.below{max-width:1160px;margin:0 auto;padding:75px 24px}.section-kicker{color:var(--teal2);font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}.below h2{font:800 clamp(24px,4vw,34px) Manrope;letter-spacing:-1px;color:var(--navy);margin:10px 0}.below>p{color:var(--muted);font-size:13px;line-height:1.7;max-width:650px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:25px}.step{background:white;border:1px solid var(--line);border-radius:16px;padding:21px;box-shadow:0 10px 35px #0d2b4207}.step-icon{width:39px;height:39px;border-radius:12px;background:#e8f8f6;display:grid;place-items:center;font-size:18px}.step h3{font:800 13px Manrope;margin:15px 0 7px}.step p{font-size:11px;color:var(--muted);line-height:1.6;margin:0}.footer{background:var(--navy);color:#c2d4dd;padding:28px clamp(18px,4vw,58px);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:11px}.footer b{color:white;font:800 15px Manrope}.footer small{display:block;color:#88a0ae;margin-top:5px}.leaflet-popup-content{font-family:"DM Sans";font-size:12px}.leaflet-control-attribution{font-size:9px!important}
+@media(max-width:900px){.hero{grid-template-columns:1fr;display:flex;flex-direction:column}.map-area{order:0;height:43vh;min-height:310px;position:relative}.panel{order:1;max-height:none;overflow:visible;padding:25px 18px}.topbar{height:64px}.nav{display:none}.location-status{max-width:48vw}.below{padding:55px 18px}.steps{grid-template-columns:1fr}.map-tools{top:10px;left:10px}.map-legend{bottom:10px;left:10px}.hero{min-height:0}}
+@media(max-width:420px){.brand{font-size:18px}.brandmark{width:35px;height:35px}.location-status{font-size:9px;padding:8px}.facility{grid-template-columns:1fr}.card-actions{flex-direction:row}.card-actions a{flex:1}.emergency-grid{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" style="text-decoration:none;color:white">
+    <span class="brandmark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.7" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+    <span>MedQuick<small>CARE, CLOSER TO YOU</small></span>
+  </a>
+  <nav class="nav"><a href="#how">How it works</a><a href="#about">About</a><a href="#emergency">Emergency</a></nav>
+  <div class="location-status" id="locationStatus"><i class="pulse"></i><span id="locationLabel">Location not set</span></div>
+</header>
+
+<main class="hero">
+  <section class="panel">
+    <span class="eyebrow">Medical help, made easier</span>
+    <h1>Find care.<br>Without the confusion.</h1>
+    <p class="intro">Discover hospitals, clinics and pharmacies around any location in India. Get directions and available contact details in seconds.</p>
+
+    <label class="search-label" for="placeInput">WHERE DO YOU NEED MEDICAL HELP?</label>
+    <div class="search-wrap">
+      <div class="searchbox">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="placeInput" placeholder="Search city, village or PIN code…" autocomplete="off">
+        <button id="searchBtn">Search</button>
+      </div>
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+    <div class="actions">
+      <button class="btn-outline" id="locateBtn">◎ &nbsp; Use my location</button>
+      <button class="btn-outline" id="indiaBtn">⌖ &nbsp; Explore India</button>
+    </div>
+    <div class="notice" id="notice"><strong>Quick start:</strong> Search a place or allow location access to find nearby medical facilities. Distances are approximate straight-line distances.</div>
+
+    <div class="filters-head"><b>Find a facility</b><span>Choose a category</span></div>
+    <div class="filters" id="filters">
+      <button class="chip active" data-type="all">All facilities</button>
+      <button class="chip" data-type="hospital">Hospitals</button>
+      <button class="chip" data-type="clinic">Clinics</button>
+      <button class="chip" data-type="pharmacy">Pharmacies</button>
+      <button class="chip" data-type="doctors">Doctors</button>
+    </div>
+
+    <div class="results-head"><b id="resultTitle">Nearby facilities</b><span class="count" id="resultCount">0 found</span></div>
+    <div class="sortrow"><span id="resultSubtitle">Search to see nearby places</span><select id="sortSelect" aria-label="Sort facilities"><option value="distance">Nearest first</option><option value="name">Name A–Z</option></select></div>
+    <div class="results" id="results"><div class="empty"><strong>Your nearby care starts here</strong>Search for a place or use your current location to see hospitals, clinics and pharmacies on the map.</div></div>
+
+    <section class="emergency" id="emergency">
+      <div class="emergency-title"><span>✚</span> Emergency helplines in India</div>
+      <div class="emergency-grid">
+        <a class="emergency-link" href="tel:112"><div><b>112 · Emergency</b><small>National emergency number</small></div><span>🆘</span></a>
+        <a class="emergency-link" href="tel:108"><div><b>108 · Ambulance</b><small>Emergency ambulance</small></div><span>🚑</span></a>
+        <a class="emergency-link" href="tel:102"><div><b>102 · Ambulance</b><small>Health transport service</small></div><span>🏥</span></a>
+        <a class="emergency-link" href="tel:1098"><div><b>1098 · Child helpline</b><small>Support for children</small></div><span>🧒</span></a>
+      </div>
+      <button class="sos" id="sosBtn">✚ &nbsp; Share my location for emergency</button>
+      <p class="disclaimer">If someone is in immediate danger, call the appropriate emergency service directly. MedQuick is a discovery tool, not an emergency dispatch service.</p>
+    </section>
+    <p class="disclaimer">Facility information is provided by OpenStreetMap contributors and may be incomplete or outdated. Always verify availability and contact details directly.</p>
+  </section>
+
+  <section class="map-area" aria-label="Map of medical facilities">
+    <div id="map" class="map"></div>
+    <div class="map-tools"><div class="map-tag"><i></i><span id="mapLabel">India overview</span></div><div class="map-tag">OpenStreetMap</div></div>
+    <div class="map-legend"><span class="legend-item"><i class="legend-dot you"></i>Your / searched place</span><span class="legend-item"><i class="legend-dot"></i>Medical facility</span></div>
+  </section>
+</main>
+
+<section class="below" id="how">
+  <span class="section-kicker">Simple by design</span>
+  <h2>Care is easier to find in three steps.</h2>
+  <p>MedQuick brings map-based discovery and useful contact information together, so you can focus on reaching the right care.</p>
+  <div class="steps">
+    <article class="step"><div class="step-icon">📍</div><h3>Choose a location</h3><p>Use your device location or search any city, town, village or PIN code in India.</p></article>
+    <article class="step"><div class="step-icon">🏥</div><h3>Explore nearby care</h3><p>Browse hospitals, clinics, pharmacies and doctors, then sort results by distance.</p></article>
+    <article class="step"><div class="step-icon">➜</div><h3>Reach out</h3><p>Open directions in your map app or call a facility when a public phone number is listed.</p></article>
+  </div>
+</section>
+<section class="below" id="about" style="padding-top:0">
+  <span class="section-kicker">About MedQuick</span><h2>Useful information, clearly presented.</h2>
+  <p>MedQuick uses OpenStreetMap data and community-maintained mapping services to help people discover medical facilities. It does not diagnose conditions, confirm bed availability, or replace professional medical advice.</p>
+</section>
+<footer class="footer"><div><b>MedQuick</b><small>Medical discovery for communities across India.</small></div><div>© 2026 MedQuick · Map data © OpenStreetMap contributors</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const INDIA = [22.5, 79];
+let map, markers, userMarker, searchMarker, userLocation = null, searchCenter = null;
+let facilities = [], activeFilter = "all", searchTimer, toastTimer, requestController;
+let lastSearch = null; // {center, label} for retry
+const overpassServers = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.openstreetmap.ru/api/interpreter"
+];
+
+function toast(message) {
+  const el = $("toast"); el.textContent = message; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function distanceKm(a, b) {
+  const rad = n => n * Math.PI / 180, R = 6371;
+  const dLat = rad(b[0]-a[0]), dLon = rad(b[1]-a[1]);
+  const x = Math.sin(dLat/2)**2 + Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;
+  return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function initMap() {
+  map = L.map("map", {zoomControl:false, scrollWheelZoom:true}).setView(INDIA,5);
+  L.control.zoom({position:"bottomright"}).addTo(map);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+  }).addTo(map);
+  markers = L.layerGroup().addTo(map);
+  // FIX 5: resize pe map grey na ho
+  const fixSize = () => { try{ map.invalidateSize(); }catch(e){} };
+  setTimeout(fixSize, 250);
+  setTimeout(fixSize, 800);
+  window.addEventListener("resize", fixSize);
+  window.addEventListener("orientationchange", () => setTimeout(fixSize, 300));
+  // ResizeObserver for panel / layout change
+  if(window.ResizeObserver){
+    new ResizeObserver(()=>fixSize()).observe($("map"));
+  }
+}
+function setNotice(html, kind="info") {
+  const colors = {info:["#ccece8","#f0fbfa"],success:["#bde8d7","#effbf5"],warn:["#f3dfb5","#fff9ed"],error:["#f1caca","#fff4f4"]};
+  const c = colors[kind] || colors.info;
+  $("notice").style.borderColor = c[0]; $("notice").style.background = c[1]; $("notice").innerHTML = html;
+}
+function setLocationLabel(text, active=false) {
+  $("locationLabel").textContent = text;
+  $("locationStatus").classList.toggle("active",active);
+}
+function iconFor(type) {
+  return type === "hospital" ? "✚" : type === "pharmacy" ? "＋" : type === "doctors" ? "⚕" : "⌂";
+}
+function markerIcon(type) {
+  const color = type === "pharmacy" ? "#0d9488" : type === "clinic" || type === "doctors" ? "#e69a32" : "#e5484d";
+  return L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-13],
+    html:`<div style="width:30px;height:30px;border-radius:11px;background:${color};border:2px solid white;box-shadow:0 3px 12px #10283a45;color:white;display:grid;place-items:center;font-weight:900;font-size:15px">${iconFor(type)}</div>`});
+}
+function updateMap() {
+  markers.clearLayers();
+  if (userMarker) { userMarker.remove(); userMarker = null; }
+  if (searchMarker) { searchMarker.remove(); searchMarker = null; }
+  const center = searchCenter; // FIX 2: hamesha searchCenter hi center hai
+  // userLocation alag marker, searchCenter alag marker
+  if (userLocation) {
+    userMarker = L.circleMarker(userLocation,{radius:8,color:"#fff",weight:3,fillColor:"#1688e8",fillOpacity:1}).addTo(map).bindPopup("Your current location");
+  }
+  if (searchCenter && (!userLocation || distanceKm(searchCenter,userLocation) > .1)) {
+    searchMarker = L.circleMarker(searchCenter,{radius:7,color:"#fff",weight:3,fillColor:"#12a99b",fillOpacity:1}).addTo(map).bindPopup("Selected search location");
+  }
+  const visible = filteredFacilities();
+  visible.forEach(item => {
+    L.marker([item.lat,item.lon],{icon:markerIcon(item.type)}).addTo(markers)
+      .bindPopup(`<b>${escapeHTML(item.name)}</b><br>${escapeHTML(item.type)} · ${item.distance.toFixed(1)} km away`);
+  });
+  if (center && visible.length) {
+    const points = visible.map(x=>[x.lat,x.lon]); points.push(center);
+    if (points.length > 1) map.fitBounds(L.latLngBounds(points).pad(.15),{maxZoom:14});
+  } else if (center) map.setView(center,13);
+}
+function filteredFacilities() {
+  let list = facilities.filter(f => activeFilter === "all" || f.type === activeFilter);
+  if ($("sortSelect").value === "name") list.sort((a,b)=>a.name.localeCompare(b.name));
+  else list.sort((a,b)=>a.distance-b.distance);
+  return list;
+}
+function renderResults() {
+  const list = filteredFacilities();
+  $("resultCount").textContent = `${list.length} found`;
+  $("resultTitle").textContent = activeFilter === "all" ? "Nearby facilities" : `${activeFilter[0].toUpperCase()+activeFilter.slice(1)} nearby`;
+  $("resultSubtitle").textContent = searchCenter ? "Approx. straight-line distance" : "Set a location to begin";
+  if (!list.length) {
+    $("results").innerHTML = `<div class="empty"><strong>No matching places found</strong>Try another category or search a nearby town. OpenStreetMap coverage varies by area.</div>`;
+  } else {
+    $("results").innerHTML = list.map((f,i) => {
+      const phone = f.phone ? String(f.phone).replace(/[^\d+]/g,"") : "";
+      const address = [f.address,f.city].filter(Boolean).join(", ");
+      // FIX 2: Directions ka origin = userLocation agar hai, warna searchCenter
+      const from = userLocation || searchCenter || [f.lat,f.lon];
+      const dir = `https://www.google.com/maps/dir/?api=1&origin=${from[0]},${from[1]}&destination=${f.lat},${f.lon}`;
+      return `<article class="facility" style="animation-delay:${Math.min(i,12)*35}ms">
+        <div><h3>${escapeHTML(f.name)}</h3><div class="facility-type">${escapeHTML(f.type)}</div>
+        <span class="distance">${f.distance.toFixed(1)} km away</span>
+        ${address ? `<div class="address">${escapeHTML(address)}</div>` : ""}
+        ${f.website ? `<div class="address"><a href="${escapeHTML(f.website)}" target="_blank" rel="noopener" style="color:#0d9488">Website ↗</a></div>` : ""}
+        </div><div class="card-actions"><a class="directions" href="${dir}" target="_blank" rel="noopener">Directions ↗</a>
+        ${phone ? `<a class="call" href="tel:${escapeHTML(phone)}">Call facility</a>` : `<a class="call disabled" href="tel:112" title="No public number listed. Call 112 for emergencies.">No phone listed</a>`}</div>
+      </article>`;
+    }).join("");
+  }
+  updateMap();
+}
+function showLoading(message="Searching OpenStreetMap…") {
+  $("results").innerHTML = `<div class="loader"></div><div class="loader"></div><div class="empty">${escapeHTML(message)}</div>`;
+  $("resultCount").textContent = "…";
+}
+async function geocode(query) {
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=1&q=${encodeURIComponent(query)}`;
+  const response = await fetch(url,{headers:{"Accept":"application/json"}});
+  if (!response.ok) throw new Error("Location search is temporarily unavailable.");
+  const data = await response.json();
+  if (!data.length) throw new Error("We couldn't find that place in India. Try a nearby city or PIN code.");
+  return {lat:Number(data[0].lat),lon:Number(data[0].lon),name:data[0].display_name};
+}
+async function getSuggestions(query) {
+  const box = $("suggestions");
+  if (query.trim().length < 3) {box.style.display="none";return;}
+  try {
+    const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=6&lang=en&lat=22.5&lon=79`);
+    if (!response.ok) return;
+    const data = await response.json();
+    const matches = (data.features||[]).filter(f=>{
+      const [lon,lat]=f.geometry.coordinates;
+      return lon>=68 && lon<=97 && lat>=6 && lat<=37;
+    }).slice(0,5);
+    box.innerHTML = matches.map((f,i)=>{
+      const p=f.properties, title=p.name||p.city||p.county||"Location";
+      const detail=[p.city,p.state].filter(Boolean).join(", ");
+      return `<div class="suggestion" data-index="${i}"><span class="suggestion-icon">⌖</span><span><b>${escapeHTML(title)}</b><br><span style="color:#8296a1">${escapeHTML(detail||"India")}</span></span></div>`;
+    }).join("");
+    box._matches=matches; box.style.display=matches.length?"block":"none";
+  } catch(e) {box.style.display="none";}
+}
+
+// FIX 3: Ek common function - lat/lon se direct load karo, dobara geocode mat karo
+async function loadForLocation(center, label, displayName){
+  searchCenter = center;
+  $("placeInput").value = label;
+  $("mapLabel").textContent = label;
+  setLocationLabel(userLocation ? "Your location + search" : "Search location selected", true);
+  setNotice(`<strong>Location selected:</strong> ${escapeHTML((displayName||label).split(",").slice(0,3).join(","))}. Distances are measured from the searched location.`,"success");
+  map.setView(center,13);
+  await loadFacilities(center, label);
+}
+
+async function loadFacilities(center, label) {
+  if (requestController) requestController.abort();
+  requestController = new AbortController();
+  const signal=requestController.signal;
+  lastSearch = {center, label};
+  showLoading("Looking for hospitals, clinics, pharmacies and doctors near "+label+"…");
+  const query=`[out:json][timeout:25];(node["amenity"~"hospital|clinic|pharmacy|doctors"](around:20000,${center[0]},${center[1]});way["amenity"~"hospital|clinic|pharmacy|doctors"](around:20000,${center[0]},${center[1]});relation["amenity"~"hospital|clinic|pharmacy|doctors"](around:20000,${center[0]},${center[1]}););out center tags 120;`;
+  let data=null, lastError=null;
+  // FIX 1: Empty result pe bhi next server try karo
+  for (const server of overpassServers) {
+    try {
+      const response=await fetch(server,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(query),signal});
+      if(!response.ok) throw new Error("Map data server is busy.");
+      const json=await response.json();
+      if(Array.isArray(json.elements)){
+        if(json.elements.length>0){ data=json; break; }
+        // empty hai to fallback ke liye rakh lo, par next server try karo
+        if(!data) data=json;
+        continue;
+      }
+    } catch(e) {if(e.name==="AbortError")return;lastError=e;}
+  }
+  if(!data) {
+    $("results").innerHTML=`<div class="empty"><strong>Map data is taking longer than usual</strong>${escapeHTML(lastError?.message||"Please check your connection and try again.")}<br><br><button class="btn-main" id="retryBtn">Try again</button></div>`;
+    $("retryBtn")?.addEventListener("click",()=>{ if(lastSearch) loadFacilities(lastSearch.center,lastSearch.label); });
+    $("resultCount").textContent="Unavailable"; return;
+  }
+  const unique=new Map();
+  for(const el of data.elements) {
+    const lat=el.lat??el.center?.lat, lon=el.lon??el.center?.lon;
+    if(typeof lat!=="number"||typeof lon!=="number")continue;
+    const tags=el.tags||{}, type=tags.amenity||"medical";
+    const key=`${lat.toFixed(5)},${lon.toFixed(5)}-${type}`;
+    const name=tags.name||({hospital:"Hospital",clinic:"Clinic",pharmacy:"Pharmacy",doctors:"Doctor / Medical practice"}[type]||"Medical facility");
+    if(!unique.has(key)) unique.set(key,{
+      lat,lon,type,name,phone:tags.phone||tags["contact:phone"]||tags.mobile||tags["contact:mobile"]||"",
+      website:tags.website||tags["contact:website"]||"",
+      address:[tags["addr:street"],tags["addr:housenumber"],tags["addr:suburb"]].filter(Boolean).join(" "),
+      city:tags["addr:city"]||tags["addr:district"]||"",
+      // FIX 2: Distance hamesha searchCenter / center se
+      distance:distanceKm(center,[lat,lon])
+    });
+  }
+  facilities=[...unique.values()];
+  $("resultSubtitle").textContent=`Within approx. 20 km of ${label}`;
+  if(!facilities.length) {
+    $("results").innerHTML=`<div class="empty"><strong>No mapped facilities in this area yet</strong>Try a nearby larger town or city. This does not mean medical services are unavailable.</div>`;
+    $("resultCount").textContent="0 found"; updateMap();
+  } else renderResults();
+  $("mapLabel").textContent=label;
+  toast(`${facilities.length} medical places found`);
+}
+async function searchPlace(query) {
+  const q=query.trim(); if(!q){toast("Enter a city, village or PIN code first.");return;}
+  $("suggestions").style.display="none"; showLoading("Finding your selected place…");
+  try {
+    const result=await geocode(q);
+    await loadForLocation([result.lat,result.lon], q, result.name);
+  } catch(e) { $("results").innerHTML=`<div class="empty"><strong>Location not found</strong>${escapeHTML(e.message)}</div>`;$("resultCount").textContent="0 found";toast(e.message); }
+}
+function useMyLocation() {
+  if(!navigator.geolocation){toast("Location is not supported by this browser.");return;}
+  $("locateBtn").textContent="Locating…";$("locateBtn").disabled=true;
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    userLocation=[pos.coords.latitude,pos.coords.longitude];
+    // userLocation aur searchCenter dono same jab GPS use ho
+    setLocationLabel("Your location is active",true);
+    setNotice("<strong>Your location is set.</strong> Results are sorted by approximate distance from your device.","success");
+    $("mapLabel").textContent="Your current area"; map.setView(userLocation,14);
+    $("locateBtn").innerHTML="✓ &nbsp; Location enabled";$("locateBtn").disabled=false;
+    await loadForLocation(userLocation, "Your current area", "Your current location");
+  },err=>{
+    $("locateBtn").textContent="◎  Use my location";$("locateBtn").disabled=false;
+    const msg=err.code===1?"Location permission was denied. You can still search for a place.":"Could not get your location. Please try again or search manually.";
+    setNotice(`<strong>Location unavailable:</strong> ${escapeHTML(msg)}`,"warn");toast(msg);
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
+function shareSOS() {
+  const loc=userLocation||searchCenter;
+  if(!loc){toast("Set your location first, or search for a place.");return;}
+  const link=`https://www.google.com/maps?q=${loc[0]},${loc[1]}`;
+  const message=`I may need emergency assistance. My location: ${link}`;
+  if(navigator.share) navigator.share({title:"Emergency location",text:message,url:link}).catch(()=>{});
+  else if(navigator.clipboard?.writeText) navigator.clipboard.writeText(message).then(()=>toast("Location message copied. Share it with your emergency contact."),()=>window.open(`https://wa.me/?text=${encodeURIComponent(message)}`,"_blank"));
+  else window.open(`https://wa.me/?text=${encodeURIComponent(message)}`,"_blank");
+}
+$("searchBtn").addEventListener("click",()=>searchPlace($("placeInput").value));
+$("placeInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchPlace($("placeInput").value);});
+$("placeInput").addEventListener("input",e=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>getSuggestions(e.target.value),300);});
+$("suggestions").addEventListener("click",e=>{
+  const row=e.target.closest(".suggestion");if(!row)return;
+  const f=$("suggestions")._matches?.[Number(row.dataset.index)];if(!f)return;
+  const p=f.properties, label=[p.name,p.city,p.state,"India"].filter(Boolean).join(", ");
+  const [lon,lat]=f.geometry.coordinates;
+  $("suggestions").style.display="none";
+  // FIX 3: Direct lat/lon, dobara geocode nahi
+  loadForLocation([lat,lon], label, label);
+});
+document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))$("suggestions").style.display="none";});
+$("locateBtn").addEventListener("click",useMyLocation);
+// FIX 4: India button ab purana data clear karega
+$("indiaBtn").addEventListener("click",()=>{
+  facilities=[]; searchCenter=null; lastSearch=null;
+  $("results").innerHTML=`<div class="empty"><strong>Your nearby care starts here</strong>Search for a place or use your current location to see hospitals, clinics and pharmacies on the map.</div>`;
+  $("resultCount").textContent="0 found";
+  $("resultTitle").textContent="Nearby facilities";
+  $("resultSubtitle").textContent="Search to see nearby places";
+  $("placeInput").value="";
+  map.setView(INDIA,5);$("mapLabel").textContent="India overview";
+  setLocationLabel(userLocation ? "Your location is active" : "Location not set", !!userLocation);
+  updateMap();
+  toast("Showing India overview. Search a place to find nearby facilities.");
+});
+$("sosBtn").addEventListener("click",shareSOS);
+$("sortSelect").addEventListener("change",renderResults);
+$("filters").addEventListener("click",e=>{
+  const chip=e.target.closest(".chip");if(!chip)return;
+  activeFilter=chip.dataset.type;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("active",c===chip));
+  renderResults();
+});
+initMap();
+})();
+</script>
+</body>
+</html>
